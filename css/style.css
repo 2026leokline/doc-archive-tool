@@ -39,3 +39,16 @@ form input,form select,form textarea{width:100%;margin-top:6px}
 .row{display:flex;gap:12px;margin-top:8px}
 .foot{margin-top:60px;padding-top:20px;border-top:1px solid var(--hair);color:var(--muted);font-size:.78rem;text-align:center;letter-spacing:.08em}
 @media(max-width:760px){.zones,.modal-grid{grid-template-columns:1fr}h1{font-size:2.3rem}.tab{padding:11px 18px}}
+
+/* 按鈕特色：圓形母題＋編號＋箭頭 */
+.tab{position:relative;padding-left:52px}
+.tab::before{content:attr(data-no);position:absolute;left:10px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:1.5px solid currentColor;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:900}
+button,.btnlike{position:relative;padding-left:46px}
+button::before,.btnlike::before{content:"";position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;border:2px solid var(--teal);border-radius:50%;background:radial-gradient(circle,var(--teal) 0 3px,transparent 4px)}
+button:hover::before,.btnlike:hover::before{border-color:#F5F2EA;background:radial-gradient(circle,#F5F2EA 0 3px,transparent 4px)}
+button.primary::before{border-color:#fff;background:radial-gradient(circle,#fff 0 3px,transparent 4px)}
+button.danger::before{border-color:var(--red);background:radial-gradient(circle,var(--red) 0 3px,transparent 4px)}
+button.danger:hover::before{border-color:#fff;background:radial-gradient(circle,#fff 0 3px,transparent 4px)}
+button::after,.btnlike::after{content:"→";margin-left:10px;font-weight:900}
+.filters button{background:var(--card)}
+.zone b::after{content:"＋";display:block;font-size:1rem;color:var(--teal);margin-top:14px}
