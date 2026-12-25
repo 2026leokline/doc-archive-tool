@@ -9,8 +9,8 @@ h2{font-size:1.3rem;margin:44px 0 14px;padding-bottom:10px;border-bottom:1px sol
 .tab{border:1px solid var(--ink);background:transparent;padding:13px 34px;font-weight:800;font-size:.95rem;cursor:pointer;font-family:inherit;color:var(--ink)}
 .tab:first-child{border-radius:999px 0 0 999px}.tab:last-child{border-radius:0 999px 999px 0}.tab+.tab{border-left:none}
 .tab.active{background:var(--ink);color:#F5F2EA}
-.zones{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
-.zone{background:var(--card);border:1.5px dotted #A9A494;border-radius:26px;padding:64px 20px;text-align:center;cursor:pointer;transition:.15s}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:22px;width:100%}
+.zone{width:100%;background:var(--card);border:1.5px dotted #A9A494;border-radius:26px;padding:64px 20px;text-align:center;cursor:pointer;transition:.15s}
 .zone:hover{border-color:var(--teal);transform:translateY(-2px)}
 .zone.drag{border:2.5px solid var(--teal);background:#EEF3F4}
 .zone b{font-size:2.1rem;font-weight:900;display:block;letter-spacing:.06em}
