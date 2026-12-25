@@ -5,7 +5,7 @@ h1{font-size:2.6rem;font-weight:900;text-align:center;margin:10px 0 24px}h2{marg
 .tabs{display:flex;gap:8px;justify-content:center;margin-bottom:26px;flex-wrap:wrap}
 .tab{border:1px solid var(--hair);background:transparent;border-radius:999px;padding:10px 24px;font-weight:700;cursor:pointer;font-family:inherit}
 .tab.active{background:var(--teal);color:#fff;border-color:var(--teal)}
-.zones{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.zones{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 .zone{background:#fff;border:2px dotted #B9B9B0;border-radius:18px;padding:44px 16px;text-align:center;cursor:pointer}
 .zone.drag{border-color:var(--teal);background:#EEF3F4}.zone b{font-size:1.5rem;display:block}.zone span{color:var(--muted);font-size:.85rem}
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 14px}input,select,textarea{font-family:inherit;padding:10px 14px;border:1px solid var(--hair);border-radius:10px;background:#fff}
