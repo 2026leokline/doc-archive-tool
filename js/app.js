@@ -58,7 +58,7 @@ const seen=new Set(allRecords.map(r=>r.sha256));
 for(const item of out){const hash=await sha256(item.file);
 const{ text,flag}=await extractText(item.file).catch(()=>({text:'',flag:'[待人工確認]'}));
 const fields=parseFields(text,flag);
-const category=item.path.includes('申購')?'申購單':item.path.includes('發文')?'發文':'收文';
+const category=item.path.includes('發文')?'發文':'收文';
 dryRows.push({...item,hash,category,...fields,dup:seen.has(hash)});seen.add(hash)}
 $('#dryWrap').innerHTML=`<table><tr><th>勾選</th><th>原路徑</th><th>類別</th><th>主旨</th><th>狀態</th></tr>${dryRows.map((r,i)=>`<tr class="${r.needsReview?'review':''}"><td><input type="checkbox" id="dry${i}" ${r.dup?'':'checked'}></td><td>${r.path}</td><td>${r.category}</td><td>${r.subject}</td><td>${r.dup?'疑似重複':r.needsReview?'待確認':'正常'}</td></tr>`).join('')}</table>`;
 $('#btnExec').disabled=false};
