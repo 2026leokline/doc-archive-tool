@@ -4,7 +4,7 @@
 <script src="lib/jszip.min.js"></script><script src="lib/pdf.min.js"></script><script src="lib/xlsx.full.min.js"></script></head>
 <body><div class="wrap">
 <div class="eyebrow">離線・本機儲存・零上傳</div><h1>收發文歸檔系統</h1>
-<div class="tabs"><button class="tab active" data-tab="new">新資料登記</button><button class="tab" data-tab="archive">舊資料整理</button><button class="tab" data-tab="settings">設定與稽核</button></div>
+<div class="tabs"><button class="tab active" data-tab="new" data-no="1">新資料登記</button><button class="tab" data-tab="archive" data-no="2">舊資料整理</button><button class="tab" data-tab="settings" data-no="3">設定與稽核</button></div>
 <section id="tab-new">
 <div class="zones">
 <div class="zone" data-cat="收文"><b>收文</b><span>拖放或點擊上傳</span></div>
@@ -29,7 +29,7 @@
 <label class="btnlike">JSON 還原<input type="file" id="restoreInput" accept=".json" hidden></label>
 <button id="btnReset" class="danger">清空本機資料</button>
 <h2>稽核紀錄</h2><div id="auditWrap"></div></section>
-<div class="foot">資料只存本機 IndexedDB，不上傳。自動擷取僅供參考，請人工核對。版號 2026-12-25 兩區等寬版</div>
+<div class="foot">資料只存本機 IndexedDB，不上傳。自動擷取僅供參考，請人工核對。版號 2026-12-25 圓形按鈕版</div>
 </div>
 <div id="modal" hidden><div class="modal-card">
 <div class="warn">自動擷取資料僅供參考，請人工核對無誤後再寫入總表。</div>
