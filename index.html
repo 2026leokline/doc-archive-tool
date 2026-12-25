@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'self'; worker-src 'self' blob:">
-<title>收發文與申購單歸檔系統</title><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="css/style.css">
+<title>收發文歸檔系統</title><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="css/style.css">
 <script src="lib/jszip.min.js"></script><script src="lib/pdf.min.js"></script><script src="lib/xlsx.full.min.js"></script></head>
 <body><div class="wrap">
 <div class="eyebrow">離線・本機儲存・零上傳</div><h1>收發文歸檔系統</h1>
@@ -9,9 +9,8 @@
 <div class="zones">
 <div class="zone" data-cat="收文"><b>收文</b><span>拖放或點擊上傳</span></div>
 <div class="zone" data-cat="發文"><b>發文</b><span>拖放或點擊上傳</span></div>
-<div class="zone" data-cat="申購單"><b>申購單</b><span>拖放或點擊上傳</span></div>
 </div><input type="file" id="fileInput" hidden multiple>
-<div class="filters"><select id="fCat"><option value="">全部類別</option><option>收文</option><option>發文</option><option>申購單</option></select>
+<div class="filters"><select id="fCat"><option value="">全部類別</option><option>收文</option><option>發文</option></select>
 <select id="fStatus"><option value="">全部狀態</option><option>正常</option><option>待人工確認</option><option>已作廢</option></select>
 <input id="fMonth" type="month"><input id="fKw" placeholder="關鍵字搜尋">
 <button id="btnExport">匯出 Excel 總表</button><button id="btnMonth">月底彙報匯出</button></div>
@@ -30,7 +29,7 @@
 <label class="btnlike">JSON 還原<input type="file" id="restoreInput" accept=".json" hidden></label>
 <button id="btnReset" class="danger">清空本機資料</button>
 <h2>稽核紀錄</h2><div id="auditWrap"></div></section>
-<div class="foot">資料只存本機 IndexedDB，不上傳。自動擷取僅供參考，請人工核對。版號 2026-12-25 離線歸檔版</div>
+<div class="foot">資料只存本機 IndexedDB，不上傳。自動擷取僅供參考，請人工核對。版號 2026-12-25 無申購單版</div>
 </div>
 <div id="modal" hidden><div class="modal-card">
 <div class="warn">自動擷取資料僅供參考，請人工核對無誤後再寫入總表。</div>
