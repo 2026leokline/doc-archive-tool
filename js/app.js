@@ -1,4 +1,25 @@
 let pending=null,allRecords=[];
+const dirHandles={'收文':null,'發文':null};
+function dirLabel(cat){const h=dirHandles[cat];return h?h.name:'未選擇（下載到下載資料夾）'}
+function renderDirLabels(){$('#dirInName').textContent=dirLabel('收文');$('#dirOutName').textContent=dirLabel('發文');
+if(pending)$('#destInfo').textContent=pending.category+'歸檔資料夾：'+dirLabel(pending.category)}
+async function pickDir(cat){if(!window.showDirectoryPicker){alert('此瀏覽器不支援選資料夾，請用 Chrome／Edge，或改選下載到下載資料夾');return null}
+try{const h=await showDirectoryPicker({mode:'readwrite'});dirHandles[cat]=h;
+await DB.setSetting('archiveDir_'+cat,h);renderDirLabels();return h}
+catch(e){if(e.name!=='AbortError')alert('選擇資料夾失敗：'+e.message);return null}}
+async function ensurePerm(h){if(!h.queryPermission)return true;
+if(await h.queryPermission({mode:'readwrite'})==='granted')return true;
+return await h.requestPermission({mode:'readwrite'})==='granted'}
+async function writeToArchive(cat,archivePath,file){
+let h=dirHandles[cat];if(!h)h=await pickDir(cat);if(!h)throw new Error('尚未選擇'+cat+'歸檔資料夾');
+if(!await ensurePerm(h))throw new Error('未授權存取歸檔資料夾');
+const parts=archivePath.split('/').map(x=>x.trim()).filter(x=>x&&x!=='.'&&x!=='..');
+const fname=parts.pop();const dir=await ensureDir(h,parts);
+try{await dir.getFileHandle(fname);throw new Error('歸檔位置已有同名檔案：'+fname)}catch(e){if(e.name!=='NotFoundError')throw e}
+const fh=await dir.getFileHandle(fname,{create:true});const w=await fh.createWritable();
+await w.write(await file.arrayBuffer());await w.close();
+if((await fh.getFile()).size!==file.size)throw new Error('寫入後大小不一致');
+return h.name+'/'+parts.concat(fname).join('/')}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const SUBS_DEFAULT=['函文','通知單','備忘錄','開會通知','其他'];
 async function subs(){return (await DB.getSetting('subCategories'))||SUBS_DEFAULT}
@@ -25,16 +46,26 @@ form.issueNumber.value=fields.issueNumber;form.issueDate.value=fields.issueDate;
 const s=await subs();form.docType.innerHTML=s.map(x=>`<option>${x}</option>`).join('');
 form.archivePath.value=roc+'/'+category+'/'+s[0]+'/'+renamed;
 form.docType.onchange=()=>form.archivePath.value=roc+'/'+category+'/'+form.docType.value+'/'+renamed;
+form.destMode.value=dirHandles[category]?'folder':'download';renderDirLabels();
 $('#preview').innerHTML=file.type==='application/pdf'?`<iframe src="${URL.createObjectURL(file)}"></iframe>`:'<p class="note">'+file.name+'<br>（此格式無內嵌預覽，請開原檔核對）</p>';
 $('#modal').hidden=false;}
 $('#btnCancel').onclick=()=>{$('#modal').hidden=true;pending=null};
+$('#btnPickDest').onclick=async()=>{if(!pending)return;const h=await pickDir(pending.category);
+if(h)$('#confirmForm').destMode.value='folder'};
+$('#btnDirIn').onclick=()=>pickDir('收文');
+$('#btnDirOut').onclick=()=>pickDir('發文');
 $('#confirmForm').onsubmit=async e=>{e.preventDefault();const f=e.target;const now=new Date().toISOString();
+let finalPath=f.archivePath.value;
+try{if(f.destMode.value==='folder')finalPath=await writeToArchive(pending.category,f.archivePath.value,pending.file);
+else{download(pending.renamed,pending.file);finalPath='下載資料夾/'+pending.renamed}}
+catch(err){alert('存檔失敗，尚未登記：'+err.message+'\n可改選歸檔位置，或改為下載到下載資料夾後再確認登記。');return}
 const rec={id:crypto.randomUUID(),docNumber:pending.docNumber,category:pending.category,docType:f.docType.value,
-issueNumber:f.issueNumber.value,issueDate:f.issueDate.value,subject:f.subject.value,archivePath:f.archivePath.value,
+issueNumber:f.issueNumber.value,issueDate:f.issueDate.value,subject:f.subject.value,archivePath:finalPath,
 originalName:pending.file.name,renamedName:pending.renamed,sha256:pending.hash,
 needsReview:pending.needsReview,status:pending.needsReview?'待人工確認':'正常',createdAt:now,updatedAt:now};
 await DB.put('records',rec);await DB.audit(rec.id,'CREATE',null,rec);
-download(rec.renamedName,pending.file);$('#modal').hidden=true;pending=null;await refresh()};
+$('#modal').hidden=true;pending=null;await refresh();
+alert('登記完成，檔案已存到：'+finalPath)};
 async function refresh(){allRecords=(await DB.all('records')).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));renderTable()}
 function filtered(){const c=$('#fCat').value,st=$('#fStatus').value,m=$('#fMonth').value,kw=$('#fKw').value;
 return allRecords.filter(r=>(!c||r.category===c)&&(!st||r.status===st)&&(!m||r.createdAt.startsWith(m))&&(!kw||(r.subject+r.docNumber+r.originalName).includes(kw)))}
@@ -85,11 +116,14 @@ $('#btnSaveSettings').onclick=async()=>{await DB.setSetting('numberPrefixMode',$
 await DB.setSetting('subCategories',$('#setSubs').value.split(',').map(s=>s.trim()).filter(Boolean));alert('設定已儲存')};
 $('#btnBackup').onclick=backupJSON;
 $('#restoreInput').onchange=async e=>{const data=JSON.parse(await e.target.files[0].text());
-for(const s of['records','audit_logs','counters','settings'])for(const v of data[s]||[])await DB.put(s,v);
+for(const s of['records','audit_logs','counters','settings'])for(const v of data[s]||[]){if(s==='settings'&&String(v.key).startsWith('archiveDir_'))continue;await DB.put(s,v)}
 await DB.audit('system','BACKUP_IMPORT',null,null);alert('還原完成');await refresh()};
 $('#btnReset').onclick=async()=>{if(!confirm('清空前請先匯出 JSON 備份。確定繼續？'))return;
 if(prompt('輸入 RESET 確認清空')!=='RESET')return alert('取消');
 await DB.clearAll();alert('已清空');await refresh()};
-(async()=>{await DB.open();$('#setPrefix').value=(await DB.getSetting('numberPrefixMode'))||'shared';
+(async()=>{await DB.open();
+for(const cat of['收文','發文']){const h=await DB.getSetting('archiveDir_'+cat);if(h&&h.kind==='directory')dirHandles[cat]=h}
+renderDirLabels();
+$('#setPrefix').value=(await DB.getSetting('numberPrefixMode'))||'shared';
 $('#setSubs').value=(await subs()).join(',');await refresh();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();

@@ -4,5 +4,5 @@ function download(name,blob){const a=document.createElement('a');a.href=URL.crea
 function exportExcel(rows,name){const data=[COLS.map(c=>HEAD[c]),...rows.map(r=>COLS.map(c=>r[c]||''))];
 const ws=XLSX.utils.aoa_to_sheet(data);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'總表');
 XLSX.writeFile(wb,name)}
-async function backupJSON(){const data={records:await DB.all('records'),audit_logs:await DB.all('audit_logs'),counters:await DB.all('counters'),settings:await DB.all('settings')};
+async function backupJSON(){const data={records:await DB.all('records'),audit_logs:await DB.all('audit_logs'),counters:await DB.all('counters'),settings:(await DB.all('settings')).filter(x=>!x.key.startsWith('archiveDir_'))};
 download('歸檔備份_'+new Date().toISOString().slice(0,10)+'.json',new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))}
