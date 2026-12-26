@@ -24,12 +24,16 @@
 <label>文號模式 <select id="setPrefix"><option value="shared">共用流水號</option><option value="category">類別前綴</option></select></label>
 <label>子分類（逗號分隔）<input id="setSubs" style="width:320px"></label>
 <button id="btnSaveSettings">儲存設定</button>
+<h2>歸檔位置</h2>
+<p class="note">收文、發文可各選一個歸檔資料夾，登記確認時檔案直接存進去（自動建年度／類別／子分類子資料夾）。未選擇時改為下載到瀏覽器下載資料夾。選資料夾需 Chrome／Edge，瀏覽器可能要求重新授權。</p>
+<p>收文：<b id="dirInName">未選擇</b> <button id="btnDirIn" type="button">選擇收文歸檔位置</button></p>
+<p>發文：<b id="dirOutName">未選擇</b> <button id="btnDirOut" type="button">選擇發文歸檔位置</button></p>
 <h2>備份與重置</h2>
 <button id="btnBackup">JSON 全站備份</button>
 <label class="btnlike">JSON 還原<input type="file" id="restoreInput" accept=".json" hidden></label>
 <button id="btnReset" class="danger">清空本機資料</button>
 <h2>稽核紀錄</h2><div id="auditWrap"></div></section>
-<div class="foot">資料只存本機 IndexedDB，不上傳。自動擷取僅供參考，請人工核對。版號 2026-12-25 圓形按鈕版</div>
+<div class="foot">資料只存本機 IndexedDB，不上傳。自動擷取僅供參考，請人工核對。版號 2026-12-26 歸檔位置選擇版</div>
 </div>
 <div id="modal" hidden><div class="modal-card">
 <div class="warn">自動擷取資料僅供參考，請人工核對無誤後再寫入總表。</div>
@@ -38,6 +42,8 @@
 <label>子分類<select name="docType"></select></label><label>發文文號<input name="issueNumber"></label>
 <label>發文日期<input name="issueDate" placeholder="115/12/25"></label><label>主旨<textarea name="subject" rows="3"></textarea></label>
 <label>歸檔位置<input name="archivePath"></label>
+<label>存檔方式<select name="destMode"><option value="folder">存到已選歸檔資料夾</option><option value="download">下載到下載資料夾</option></select></label>
+<div class="row"><span id="destInfo" class="note"></span><button type="button" id="btnPickDest">選擇歸檔位置</button></div>
 <div class="row"><button type="submit" class="primary">確認登記</button><button type="button" id="btnCancel">取消</button></div>
 </form></div></div></div>
 <script src="js/db.js"></script><script src="js/parser.js"></script><script src="js/export.js"></script><script src="js/archive.js"></script><script src="js/app.js"></script>
