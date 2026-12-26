@@ -20,6 +20,21 @@ const fh=await dir.getFileHandle(fname,{create:true});const w=await fh.createWri
 await w.write(await file.arrayBuffer());await w.close();
 if((await fh.getFile()).size!==file.size)throw new Error('寫入後大小不一致');
 return h.name+'/'+parts.concat(fname).join('/')}
+function buildArchiveOptions(){
+const form=$('#confirmForm');if(!pending)return;
+const roc=new Date().getFullYear()-1911,cat=pending.category,sub=form.docType.value||'函文',renamed=pending.renamed;
+const root=dirHandles[cat]?dirHandles[cat].name:'（尚未選擇資料夾）';
+const opts=[
+['folder|'+roc+'/'+cat+'/'+sub+'/'+renamed,root+'／'+roc+'／'+cat+'／'+sub+'／'+renamed],
+['folder|'+roc+'/'+cat+'/'+renamed,root+'／'+roc+'／'+cat+'／'+renamed],
+['folder|'+cat+'/'+sub+'/'+renamed,root+'／'+cat+'／'+sub+'／'+renamed],
+['folder|'+renamed,root+'／'+renamed+'（直接放資料夾根目錄）'],
+['pick|','選擇其他資料夾…'],
+['download|','下載到下載資料夾']];
+const cur=form.archivePath.value;
+form.archivePath.innerHTML=opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
+form.archivePath.value=opts.some(o=>o[0]===cur)?cur:(dirHandles[cat]?opts[0][0]:'pick|');
+renderDirLabels()}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const SUBS_DEFAULT=['函文','通知單','備忘錄','開會通知','其他'];
 async function subs(){return (await DB.getSetting('subCategories'))||SUBS_DEFAULT}
@@ -44,20 +59,23 @@ pending={file,hash,category,docNumber,renamed,...fields};
 const form=$('#confirmForm');form.category.value=category;form.docNumber.value=docNumber;
 form.issueNumber.value=fields.issueNumber;form.issueDate.value=fields.issueDate;form.subject.value=fields.subject;
 const s=await subs();form.docType.innerHTML=s.map(x=>`<option>${x}</option>`).join('');
-form.archivePath.value=roc+'/'+category+'/'+s[0]+'/'+renamed;
-form.docType.onchange=()=>form.archivePath.value=roc+'/'+category+'/'+form.docType.value+'/'+renamed;
-form.destMode.value=dirHandles[category]?'folder':'download';renderDirLabels();
+form.docType.onchange=buildArchiveOptions;
+buildArchiveOptions();
 $('#preview').innerHTML=file.type==='application/pdf'?`<iframe src="${URL.createObjectURL(file)}"></iframe>`:'<p class="note">'+file.name+'<br>（此格式無內嵌預覽，請開原檔核對）</p>';
 $('#modal').hidden=false;}
 $('#btnCancel').onclick=()=>{$('#modal').hidden=true;pending=null};
-$('#btnPickDest').onclick=async()=>{if(!pending)return;const h=await pickDir(pending.category);
-if(h)$('#confirmForm').destMode.value='folder'};
+$('#confirmForm').archivePath.onchange=async e=>{if(e.target.value!=='pick|'||!pending)return;
+const h=await pickDir(pending.category);buildArchiveOptions();
+if(h)$('#confirmForm').archivePath.selectedIndex=0};
 $('#btnDirIn').onclick=()=>pickDir('收文');
 $('#btnDirOut').onclick=()=>pickDir('發文');
 $('#confirmForm').onsubmit=async e=>{e.preventDefault();const f=e.target;const now=new Date().toISOString();
-let finalPath=f.archivePath.value;
-try{if(f.destMode.value==='folder')finalPath=await writeToArchive(pending.category,f.archivePath.value,pending.file);
-else{download(pending.renamed,pending.file);finalPath='下載資料夾/'+pending.renamed}}
+let finalPath='';
+const[destMode,destPath]=f.archivePath.value.split('|');
+try{if(destMode==='folder')finalPath=await writeToArchive(pending.category,destPath,pending.file);
+else if(destMode==='download'){download(pending.renamed,pending.file);finalPath='下載資料夾/'+pending.renamed}
+else{const h=await pickDir(pending.category);if(!h)throw new Error('尚未選擇歸檔資料夾');
+buildArchiveOptions();throw new Error('已選擇資料夾，請在下拉選單確認歸檔位置後再按確認登記')}}
 catch(err){alert('存檔失敗，尚未登記：'+err.message+'\n可改選歸檔位置，或改為下載到下載資料夾後再確認登記。');return}
 const rec={id:crypto.randomUUID(),docNumber:pending.docNumber,category:pending.category,docType:f.docType.value,
 issueNumber:f.issueNumber.value,issueDate:f.issueDate.value,subject:f.subject.value,archivePath:finalPath,
